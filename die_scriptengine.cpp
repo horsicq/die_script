@@ -727,9 +727,10 @@ void DiE_ScriptEngine::_setResultSlot(const QString &sType, const QString &sName
         ssRecord.type = XScanEngine::recordTypeStringToId(sType);
         ssRecord.name = XScanEngine::recordNameStringToId(sName);
 
-        ssRecord.sName = sName;
-        ssRecord.sVersion = sVersion;
-        ssRecord.sInfo = sInfo;
+        // A NUL that a rule read from the file would cut the output there
+        ssRecord.sName = QString(sName).remove(QChar(0));
+        ssRecord.sVersion = QString(sVersion).remove(QChar(0));
+        ssRecord.sInfo = QString(sInfo).remove(QChar(0));
         // ssRecord.sFullString = QString("%1: %2(%3)[%4]").arg(ssRecord.sType).arg(ssRecord.sName).arg(ssRecord.sVersion).arg(ssRecord.sOptions);
         // ssRecord.sResult = QString("%1(%2)[%3]").arg(ssRecord.sName).arg(ssRecord.sVersion).arg(ssRecord.sOptions);
 
