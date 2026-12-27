@@ -24,7 +24,6 @@
 #include <QIODevice>
 #include "xbinary.h"
 #include "util_script.h"
-#include "xscriptcache.h"
 #include "xscriptengine.h"
 #include "xscanengine.h"
 #include "xscanengineprocess.h"
@@ -39,7 +38,7 @@ public:
     };
 
     DiE_ScriptEngine(QList<XScanEngine::SIGNATURE_RECORD> *pSignaturesList, QList<XScanEngine::SCANSTRUCT> *pListScanStructs, QIODevice *pDevice, XBinary::FT fileType,
-                     XBinary::FILEPART filePart, XScanEngine::SCAN_OPTIONS *pScanOptions, XScriptCache *pScriptCache, XBinary::PDSTRUCT *pPdStruct);
+                     XBinary::FILEPART filePart, XScanEngine::SCAN_OPTIONS *pScanOptions, XBinary::PDSTRUCT *pPdStruct);
     ~DiE_ScriptEngine();
 
     void _adjustScript(XBinary *pBinary, Binary_Script *pScript, const QString &sName);
@@ -50,8 +49,6 @@ public:
     // static RESULT stringToResult(const QString &sString, bool bShowType, bool bShowVersion, bool bShowOptions);
     XSCRIPTVALUE evaluateEx(const XScanEngine::SCANID &parentId, const XScanEngine::SCANID &resultId, const QString &sProgram, const QString &sName,
                             const QString &sFileName);
-
-    XSCRIPTVALUE evaluateSignature(const QString &sProgram, const QString &sFileName);
 
     bool isStopped();
 
@@ -100,7 +97,6 @@ private:
     QList<XBinary *> m_listBinaries;
     QList<QObject *> m_listScriptClasses;
     XScanEngine::SCAN_OPTIONS *m_pScanOptions;
-    XScriptCache *m_pScriptCache;
     XBinary::PDSTRUCT *m_pPdStruct;
 
     XScanEngine::SCANID m_parentId;

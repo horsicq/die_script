@@ -11,7 +11,6 @@ HEADERS += \
     $$PWD/die_scriptengine.h \
     $$PWD/die_global_script.h \
     $$PWD/util_script.h \
-    $$PWD/xscriptcache.h \
     $$PWD/xscriptengine.h 
 
 SOURCES += \
@@ -19,7 +18,6 @@ SOURCES += \
     $$PWD/die_scriptengine.cpp \
     $$PWD/die_global_script.cpp \
     $$PWD/util_script.cpp \
-    $$PWD/xscriptcache.cpp \
     $$PWD/xscriptengine.cpp
 
 !contains(XCONFIG, xscanengine) {
