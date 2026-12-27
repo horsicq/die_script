@@ -664,9 +664,11 @@ void DiE_ScriptEngine::includeScriptSlot(const QString &sScript)
     qint32 nNumberOfSignatures = m_pSignaturesList->count();
 
     for (qint32 i = 0; i < nNumberOfSignatures; i++) {
-        if (m_pSignaturesList->at(i).fileType == XBinary::FT_UNKNOWN) {
-            if (m_pSignaturesList->at(i).sName.toUpper() == sScript.toUpper()) {
-                XSCRIPTVALUE value = evaluateSignature(m_pSignaturesList->at(i).sText, sScript);
+        const XScanEngine::SIGNATURE_RECORD &signatureRecord = m_pSignaturesList->at(i);
+
+        if ((signatureRecord.fileType == XBinary::FT_UNKNOWN) && (m_pScanOptions->bUseCustomDatabase || (signatureRecord.databaseType == XScanEngine::DT_MAIN))) {
+            if (signatureRecord.sName.toUpper() == sScript.toUpper()) {
+                XSCRIPTVALUE value = evaluateSignature(signatureRecord.sText, sScript);
 
                 if (value.isError()) {
                     emit errorMessage(QString("includeScript %1: %2: %3").arg(sScript).arg(value.property("lineNumber").toString()).arg(value.toString()));

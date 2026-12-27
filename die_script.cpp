@@ -64,7 +64,8 @@ bool shouldMeasureElapsedTime(const XScanEngine::SCAN_OPTIONS *pScanOptions)
     return (pScanOptions != nullptr) && (pScanOptions->bShowScanTime || pScanOptions->bLogProfiling);
 }
 
-INIT_SIGNATURES findInitSignatures(const QList<XScanEngine::SIGNATURE_RECORD> &listSignatures, XBinary::FT fileType, XBinary::PDSTRUCT *pPdStruct)
+INIT_SIGNATURES findInitSignatures(const QList<XScanEngine::SIGNATURE_RECORD> &listSignatures, XBinary::FT fileType, bool bUseCustomDatabase,
+                                   XBinary::PDSTRUCT *pPdStruct)
 {
     INIT_SIGNATURES result = {};
     const qint32 nNumberOfSignatures = listSignatures.count();
@@ -72,7 +73,7 @@ INIT_SIGNATURES findInitSignatures(const QList<XScanEngine::SIGNATURE_RECORD> &l
     for (qint32 i = 0; (i < nNumberOfSignatures) && ((pPdStruct == nullptr) || XBinary::isPdStructNotCanceled(pPdStruct)); i++) {
         const XScanEngine::SIGNATURE_RECORD &signatureRecord = listSignatures.at(i);
 
-        if (signatureRecord.sName != QLatin1String(g_sInitSignatureName)) {
+        if ((signatureRecord.sName != QLatin1String(g_sInitSignatureName)) || (!bUseCustomDatabase && (signatureRecord.databaseType == XScanEngine::DT_CUSTOM))) {
             continue;
         }
 
@@ -112,7 +113,7 @@ void DiE_Script::processDetect(SCANID *pScanID, XScanEngine::SCAN_RESULT *pScanR
     QList<SCANSTRUCT> listRecords;
     const XScanEngine::SCANID resultId = XScanEngine::createResultId(pDevice, parentId, fileType);
     const qint32 nNumberOfSignatures = m_listSignatures.count();
-    const INIT_SIGNATURES initSignatures = findInitSignatures(m_listSignatures, fileType, pPdStruct);
+    const INIT_SIGNATURES initSignatures = findInitSignatures(m_listSignatures, fileType, pScanOptions->bUseCustomDatabase, pPdStruct);
     const TAG_FILTER tagFilter = createTagFilter(pScanOptions);
 
     const QSharedPointer<XScriptCache> pScriptCache = m_pScriptCache;
@@ -314,6 +315,8 @@ void DiE_Script::_executeSignature(DiE_ScriptEngine *pScriptEngine, const QStrin
         elapsedTimer.start();
     }
 
+    // A rule that does not define its entry point must not call the preceding rule.
+    pScriptEngine->globalObject().setProperty(sDetectFunction, XSCRIPTVALUE(XSCRIPTVALUE::UndefinedValue));
     XSCRIPTVALUE scriptObject = pScriptEngine->evaluateEx(parentId, resultId, signatureRecord.sText, signatureRecord.sName, signatureRecord.sFilePath);
 
     if (_handleError(pScriptEngine, scriptObject, &signatureRecord, pScanResult)) {
