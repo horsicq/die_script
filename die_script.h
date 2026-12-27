@@ -22,6 +22,7 @@
 #define DIE_SCRIPT_H
 
 #include "die_scriptengine.h"
+#include "xscriptdebug.h"
 #ifdef QT_SCRIPTTOOLS_LIB
 #include <QAction>
 #include <QScriptEngineDebugger>
@@ -39,6 +40,7 @@ public:
     void setDebugger(QScriptEngineDebugger *pDebugger);
     void removeDebugger();
 #endif
+    void setScriptDebug(XSCRIPTDEBUG *pScriptDebug);  // For QJSEngine; nullptr: none
     // static QList<XScanEngine::SCANSTRUCT> convert(const QList<DiE_ScriptEngine::SCAN_STRUCT> *pListScanStructs);
 
     // bool loadDatabaseFromGlobalOptions(XOptions *pXOptions);
@@ -58,6 +60,10 @@ private:
                            const SCANID &resultId, SCAN_RESULT *pScanResult, SCAN_OPTIONS *pScanOptions);
     void _handleElapsedTime(const SIGNATURE_RECORD &signatureRecord, qint64 nElapsedTime, SCAN_RESULT *pScanResult, const SCAN_OPTIONS *pScanOptions);
 
+    static void _prepareSignature(QList<XScriptCache::SCRIPT> *pListScripts, const SIGNATURE_RECORD &signatureRecord);
+
+    QSharedPointer<XScriptCache> m_pScriptCache;  // Shared with the copies of the database
+
 protected:
     void _processDetect(XScanEngine::SCANID *pScanID, SCAN_RESULT *pScanResult, QIODevice *pDevice, const SCANID &parentId, XBinary::FT fileType, SCAN_OPTIONS *pOptions,
                         bool bAddUnknown, XBinary::PDSTRUCT *pPdStruct) override;
@@ -67,6 +73,7 @@ protected:
 #ifdef QT_SCRIPTTOOLS_LIB
     QScriptEngineDebugger *m_pDebugger = nullptr;
 #endif
+    XSCRIPTDEBUG *m_pScriptDebug = nullptr;
 };
 
 #endif  // DIE_SCRIPT_H
