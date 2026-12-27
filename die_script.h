@@ -58,6 +58,10 @@ private:
                            const SCANID &resultId, SCAN_RESULT *pScanResult, SCAN_OPTIONS *pScanOptions);
     void _handleElapsedTime(const SIGNATURE_RECORD &signatureRecord, qint64 nElapsedTime, SCAN_RESULT *pScanResult, const SCAN_OPTIONS *pScanOptions);
 
+    static void _prepareSignature(QList<XScriptCache::SCRIPT> *pListScripts, const SIGNATURE_RECORD &signatureRecord);
+
+    QSharedPointer<XScriptCache> m_pScriptCache;  // Shared with the copies of the database
+
 protected:
     void _processDetect(XScanEngine::SCANID *pScanID, SCAN_RESULT *pScanResult, QIODevice *pDevice, const SCANID &parentId, XBinary::FT fileType, SCAN_OPTIONS *pOptions,
                         bool bAddUnknown, XBinary::PDSTRUCT *pPdStruct) override;

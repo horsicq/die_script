@@ -21,7 +21,8 @@
 #include "die_scriptengine.h"
 
 DiE_ScriptEngine::DiE_ScriptEngine(QList<XScanEngine::SIGNATURE_RECORD> *pSignaturesList, QList<XScanEngine::SCANSTRUCT> *pListScanStructs, QIODevice *pDevice,
-                                   XBinary::FT fileType, XBinary::FILEPART filePart, XScanEngine::SCAN_OPTIONS *pScanOptions, XBinary::PDSTRUCT *pPdStruct)
+                                   XBinary::FT fileType, XBinary::FILEPART filePart, XScanEngine::SCAN_OPTIONS *pScanOptions, XScriptCache *pScriptCache,
+                                   XBinary::PDSTRUCT *pPdStruct)
     : XScriptEngine()
 {
     m_parentId = {};
@@ -30,6 +31,7 @@ DiE_ScriptEngine::DiE_ScriptEngine(QList<XScanEngine::SIGNATURE_RECORD> *pSignat
     m_pSignaturesList = pSignaturesList;
     m_pListScanStructs = pListScanStructs;
     m_pScanOptions = pScanOptions;
+    m_pScriptCache = pScriptCache;
     m_pPdStruct = pPdStruct;
 
     m_bIsStop = false;
@@ -322,7 +324,12 @@ XSCRIPTVALUE DiE_ScriptEngine::evaluateEx(const XScanEngine::SCANID &parentId, c
     m_sName = sName;
     m_sFileName = sFileName;
 
-    return evaluate(sProgram, sFileName);
+    return evaluateSignature(sProgram, sFileName);
+}
+
+XSCRIPTVALUE DiE_ScriptEngine::evaluateSignature(const QString &sProgram, const QString &sFileName)
+{
+    return m_pScriptCache ? m_pScriptCache->evaluate(this, sProgram, sFileName) : evaluate(sProgram, sFileName);
 }
 
 bool DiE_ScriptEngine::isStopped()
@@ -659,7 +666,7 @@ void DiE_ScriptEngine::includeScriptSlot(const QString &sScript)
     for (qint32 i = 0; i < nNumberOfSignatures; i++) {
         if (m_pSignaturesList->at(i).fileType == XBinary::FT_UNKNOWN) {
             if (m_pSignaturesList->at(i).sName.toUpper() == sScript.toUpper()) {
-                XSCRIPTVALUE value = evaluate(m_pSignaturesList->at(i).sText, sScript);
+                XSCRIPTVALUE value = evaluateSignature(m_pSignaturesList->at(i).sText, sScript);
 
                 if (value.isError()) {
                     emit errorMessage(QString("includeScript %1: %2: %3").arg(sScript).arg(value.property("lineNumber").toString()).arg(value.toString()));
