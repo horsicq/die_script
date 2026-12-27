@@ -96,14 +96,13 @@ INIT_SIGNATURES findInitSignatures(const QList<XScanEngine::SIGNATURE_RECORD> &l
 }
 }  // namespace
 
-DiE_Script::DiE_Script(QObject *pParent) : XScanEngine(pParent), m_pScriptCache(new XScriptCache)
+DiE_Script::DiE_Script(QObject *pParent) : XScanEngine(pParent)
 {
 }
 
 void DiE_Script::copySignaturesFrom(const DiE_Script &other)
 {
     m_listSignatures = other.m_listSignatures;
-    m_pScriptCache = other.m_pScriptCache;
 }
 
 void DiE_Script::processDetect(SCANID *pScanID, XScanEngine::SCAN_RESULT *pScanResult, QIODevice *pDevice, const SCANID &parentId, XBinary::FT fileType,
@@ -116,33 +115,7 @@ void DiE_Script::processDetect(SCANID *pScanID, XScanEngine::SCAN_RESULT *pScanR
     const INIT_SIGNATURES initSignatures = findInitSignatures(m_listSignatures, fileType, pScanOptions->bUseCustomDatabase, pPdStruct);
     const TAG_FILTER tagFilter = createTagFilter(pScanOptions);
 
-    const QSharedPointer<XScriptCache> pScriptCache = m_pScriptCache;
-    XScriptCache::Preparation preparation;
-    QVector<bool> listExecute(nNumberOfSignatures, false);
-    QList<XScriptCache::SCRIPT> listScripts;
-
-    pScriptCache->trim(nNumberOfSignatures);
-
-    if (initSignatures.bHasGlobalInit) {
-        _prepareSignature(&listScripts, initSignatures.srGlobalInit);
-    }
-
-    if (initSignatures.bHasTypeInit) {
-        _prepareSignature(&listScripts, initSignatures.srTypeInit);
-    }
-
-    for (qint32 i = 0; i < nNumberOfSignatures; i++) {
-        const SIGNATURE_RECORD &signatureRecord = m_listSignatures.at(i);
-
-        if (_shouldExecuteSignature(signatureRecord, fileType, pScanOptions, sSignatureFilePath, tagFilter)) {
-            listExecute[i] = true;
-            _prepareSignature(&listScripts, signatureRecord);
-        }
-    }
-
-    pScriptCache->prepare(&preparation, listScripts);
-
-    DiE_ScriptEngine scriptEngine(&m_listSignatures, &listRecords, pDevice, fileType, parentId.filePart, pScanOptions, pScriptCache.data(), pPdStruct);
+    DiE_ScriptEngine scriptEngine(&m_listSignatures, &listRecords, pDevice, fileType, parentId.filePart, pScanOptions, pPdStruct);
 
     connect(&scriptEngine, &DiE_ScriptEngine::errorMessage, this, &DiE_Script::errorMessage);
     connect(&scriptEngine, &DiE_ScriptEngine::warningMessage, this, &DiE_Script::warningMessage);
@@ -172,7 +145,7 @@ void DiE_Script::processDetect(SCANID *pScanID, XScanEngine::SCAN_RESULT *pScanR
 
         XBinary::setPdStructStatus(pPdStruct, nProgressIndex, signatureRecord.sName);
 
-        const bool bExec = listExecute.at(i);
+        const bool bExec = _shouldExecuteSignature(signatureRecord, fileType, pScanOptions, sSignatureFilePath, tagFilter);
 
         if (bExec && pScanOptions->scanEngineCallback) {
             if (!pScanOptions->scanEngineCallback(signatureRecord.sName, nNumberOfSignatures, i, pScanOptions->pUserData)) {
@@ -283,18 +256,9 @@ bool DiE_Script::_shouldExecuteSignature(const SIGNATURE_RECORD &signatureRecord
     return false;
 }
 
-void DiE_Script::_prepareSignature(QList<XScriptCache::SCRIPT> *pListScripts, const SIGNATURE_RECORD &signatureRecord)
-{
-    XScriptCache::SCRIPT script = {};
-    script.sText = signatureRecord.sText;
-    script.sFileName = signatureRecord.sFilePath;
-
-    pListScripts->append(script);
-}
-
 void DiE_Script::_executeInitSignature(DiE_ScriptEngine *pScriptEngine, const SIGNATURE_RECORD &signatureRecord, SCAN_RESULT *pScanResult)
 {
-    _handleError(pScriptEngine, pScriptEngine->evaluateSignature(signatureRecord.sText, signatureRecord.sFilePath), &signatureRecord, pScanResult);
+    _handleError(pScriptEngine, pScriptEngine->evaluate(signatureRecord.sText, signatureRecord.sFilePath), &signatureRecord, pScanResult);
 }
 
 void DiE_Script::_executeSignature(DiE_ScriptEngine *pScriptEngine, const QString &sDetectFunction, const SIGNATURE_RECORD &signatureRecord, const SCANID &parentId,
