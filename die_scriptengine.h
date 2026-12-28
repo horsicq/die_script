@@ -59,6 +59,7 @@ private:
 #ifdef QT_SCRIPT_LIB
     static QScriptValue includeScript(QScriptContext *pContext, QScriptEngine *pEngine);
     static QScriptValue _log(QScriptContext *pContext, QScriptEngine *pEngine);
+    static QScriptValue _clearMessages(QScriptContext *pContext, QScriptEngine *pEngine);
     static QScriptValue _setResult(QScriptContext *pContext, QScriptEngine *pEngine);
     static QScriptValue _isResultPresent(QScriptContext *pContext, QScriptEngine *pEngine);
     static QScriptValue _getNumberOfResults(QScriptContext *pContext, QScriptEngine *pEngine);
@@ -78,6 +79,7 @@ private:
 private slots:
     void includeScriptSlot(const QString &sScript);
     void _logSlot(const QString &sText);
+    void _clearMessagesSlot();
     void _setResultSlot(const QString &sType, const QString &sName, const QString &sVersion, const QString &sInfo);
     void _isResultPresentSlot(bool *pbResult, const QString &sType, const QString &sName);
     void _getNumberOfResultsSlot(qint32 *pnResult, const QString &sType);
@@ -109,6 +111,7 @@ private:
     QString m_sFileName;             // TODO rename
 
     QList<BLRECORD> m_listBLRecords;
+    QStringList m_listMessages;      // Messages for the next result, see _clearMessages
     bool m_bIsStop;
 
 #ifndef QT_SCRIPT_LIB

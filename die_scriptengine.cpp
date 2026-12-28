@@ -41,6 +41,7 @@ DiE_ScriptEngine::DiE_ScriptEngine(QList<XScanEngine::SIGNATURE_RECORD> *pSignat
 #ifdef QT_SCRIPT_LIB
     _addFunction(includeScript, "includeScript");
     _addFunction(_log, "_log");
+    _addFunction(_clearMessages, "_clearMessages");
     _addFunction(_setResult, "_setResult");
     _addFunction(_isResultPresent, "_isResultPresent");
     _addFunction(_getNumberOfResults, "_getNumberOfResults");
@@ -58,6 +59,7 @@ DiE_ScriptEngine::DiE_ScriptEngine(QList<XScanEngine::SIGNATURE_RECORD> *pSignat
 #else
     connect(&m_globalScript, SIGNAL(includeScriptSignal(QString)), this, SLOT(includeScriptSlot(QString)), Qt::DirectConnection);
     connect(&m_globalScript, SIGNAL(_logSignal(QString)), this, SLOT(_logSlot(QString)), Qt::DirectConnection);
+    connect(&m_globalScript, SIGNAL(_clearMessagesSignal()), this, SLOT(_clearMessagesSlot()), Qt::DirectConnection);
     connect(&m_globalScript, SIGNAL(_setResultSignal(QString, QString, QString, QString)), this, SLOT(_setResultSlot(QString, QString, QString, QString)),
             Qt::DirectConnection);
     connect(&m_globalScript, SIGNAL(_isResultPresentSignal(bool *, QString, QString)), this, SLOT(_isResultPresentSlot(bool *, QString, QString)), Qt::DirectConnection);
@@ -79,6 +81,7 @@ DiE_ScriptEngine::DiE_ScriptEngine(QList<XScanEngine::SIGNATURE_RECORD> *pSignat
     QJSValue valueGlobalScript = newQObject(&m_globalScript);
     globalObject().setProperty("includeScript", valueGlobalScript.property("includeScript"));
     globalObject().setProperty("_log", valueGlobalScript.property("_log"));
+    globalObject().setProperty("_clearMessages", valueGlobalScript.property("_clearMessages"));
     globalObject().setProperty("_setResult", valueGlobalScript.property("_setResult"));
     globalObject().setProperty("_isResultPresent", valueGlobalScript.property("_isResultPresent"));
     globalObject().setProperty("_getNumberOfResults", valueGlobalScript.property("_getNumberOfResults"));
@@ -323,6 +326,7 @@ XSCRIPTVALUE DiE_ScriptEngine::evaluateEx(const XScanEngine::SCANID &parentId, c
     m_resultId = resultId;
     m_sName = sName;
     m_sFileName = sFileName;
+    m_listMessages.clear();
 
     return evaluateSignature(sProgram, sFileName);
 }
@@ -376,6 +380,22 @@ QScriptValue DiE_ScriptEngine::_log(QScriptContext *pContext, QScriptEngine *pEn
         QString sText = pContext->argument(0).toString();
 
         pScriptEngine->_logSlot(sText);
+    }
+
+    return result;
+}
+#endif
+#ifdef QT_SCRIPT_LIB
+QScriptValue DiE_ScriptEngine::_clearMessages(QScriptContext *pContext, QScriptEngine *pEngine)
+{
+    Q_UNUSED(pContext)
+
+    QScriptValue result;
+
+    DiE_ScriptEngine *pScriptEngine = static_cast<DiE_ScriptEngine *>(pEngine);
+
+    if (pScriptEngine) {
+        pScriptEngine->_clearMessagesSlot();
     }
 
     return result;
@@ -693,7 +713,14 @@ void DiE_ScriptEngine::_logSlot(const QString &sText)
 #endif
     XBinary::setPdStructInfoString(m_pPdStruct, sText);
 
+    m_listMessages.append(sText);
+
     emit infoMessage(sText);
+}
+
+void DiE_ScriptEngine::_clearMessagesSlot()
+{
+    m_listMessages.clear();
 }
 
 void DiE_ScriptEngine::_setResultSlot(const QString &sType, const QString &sName, const QString &sVersion, const QString &sInfo)
@@ -719,6 +746,7 @@ void DiE_ScriptEngine::_setResultSlot(const QString &sType, const QString &sName
 
         ssRecord.varInfo = m_sName;
         ssRecord.varInfo2 = m_sFileName;
+        ssRecord.listMessages = m_listMessages;
 
         ssRecord.sType = sType;
         ssRecord.bIsHeuristic = XScanEngine::isHeurType(sType);

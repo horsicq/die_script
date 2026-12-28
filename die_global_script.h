@@ -32,6 +32,7 @@ public:
 public slots:
     void includeScript(const QString &sScript);
     void _log(const QString &sText);
+    void _clearMessages();
     //    qint64 _min(qint64 nValue1, qint64 nValue2);
     //    qint64 _max(qint64 nValue1, qint64 nValue2);
     void _setResult(const QString &sType, const QString &sName, const QString &sVersion, const QString &sOptions);
@@ -53,6 +54,7 @@ public slots:
 signals:
     void includeScriptSignal(const QString &sScript);
     void _logSignal(const QString &sText);
+    void _clearMessagesSignal();
     void _setResultSignal(const QString &sType, const QString &sName, const QString &sVersion, const QString &sOptions);
     void _isResultPresentSignal(bool *pbResult, const QString &sType, const QString &sName);
     void _getNumberOfResultsSignal(qint32 *pnResult, const QString &sType);

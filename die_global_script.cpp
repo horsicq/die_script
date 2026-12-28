@@ -33,6 +33,11 @@ void die_global_script::_log(const QString &sText)
     emit _logSignal(sText);
 }
 
+void die_global_script::_clearMessages()
+{
+    emit _clearMessagesSignal();
+}
+
 // qint64 die_global_script::_min(qint64 nValue1, qint64 nValue2)
 //{
 //     return qMin(nValue1, nValue2);
